@@ -14,6 +14,7 @@ namespace ContractManagementSystem.Controllers
             _context = context;
         }
 
+        // View all users
         public IActionResult Index()
         {
             var users = _context.Users
@@ -23,12 +24,14 @@ namespace ContractManagementSystem.Controllers
             return View(users);
         }
 
+        // Create user (GET)
         public IActionResult Create()
         {
             ViewBag.Roles = _context.Roles.ToList();
             return View();
         }
 
+        // Create user (POST)
         [HttpPost]
         public IActionResult Create(User user)
         {
@@ -44,6 +47,63 @@ namespace ContractManagementSystem.Controllers
             return View(user);
         }
 
+        // Edit user (GET)
+        public IActionResult Edit(int id)
+        {
+            var user = _context.Users.Find(id);
+
+            if (user == null)
+                return NotFound();
+
+            ViewBag.Roles = _context.Roles.ToList();
+
+            return View(user);
+        }
+
+        // Edit user (POST)
+        [HttpPost]
+        public IActionResult Edit(User user)
+        {
+            if (ModelState.IsValid)
+            {
+                _context.Users.Update(user);
+                _context.SaveChanges();
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            ViewBag.Roles = _context.Roles.ToList();
+
+            return View(user);
+        }
+
+        // Delete user (GET)
+        public IActionResult Delete(int id)
+        {
+            var user = _context.Users.Find(id);
+
+            if (user == null)
+                return NotFound();
+
+            return View(user);
+        }
+
+        // Delete user (POST)
+        [HttpPost, ActionName("Delete")]
+        public IActionResult DeleteConfirmed(int id)
+        {
+            var user = _context.Users.Find(id);
+
+            if (user != null)
+            {
+                _context.Users.Remove(user);
+                _context.SaveChanges();
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        // Create default roles
         public IActionResult CreateRole()
         {
             if (!_context.Roles.Any(r => r.RoleName == "Admin"))
@@ -60,6 +120,7 @@ namespace ContractManagementSystem.Controllers
             return Content("Roles Created");
         }
 
+        // View roles
         public IActionResult ViewRoles()
         {
             var roles = _context.Roles.ToList();

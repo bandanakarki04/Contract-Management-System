@@ -2,13 +2,17 @@
 
 <h2>Users</h2>
 
-<a asp-action="Create">Create New User</a>
+<p>
+    <a asp-action="Create">Create New User</a>
+</p>
 
-<table>
+<table border="1">
+
     <tr>
         <th>Name</th>
         <th>Email</th>
         <th>Role</th>
+        <th>Actions</th>
     </tr>
 
     @foreach (var user in Model)
@@ -17,6 +21,21 @@
             <td>@user.Name</td>
             <td>@user.Email</td>
             <td>@user.Role?.RoleName</td>
+
+            <td>
+                <a asp-action="Edit"
+                   asp-route-id="@user.Id">
+                    Edit
+                </a>
+
+                |
+
+                <a asp-action="Delete"
+                   asp-route-id="@user.Id">
+                    Delete
+                </a>
+            </td>
         </tr>
     }
+
 </table>
