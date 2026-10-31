@@ -8,6 +8,8 @@ namespace ContractManagementSystem.Models
 
         public string Email { get; set; } = "";
 
-        public string Role { get; set; } = "";
+        public int RoleId { get; set; }
+
+        public Role? Role { get; set; }
     }
 }
