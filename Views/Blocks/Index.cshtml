@@ -1,0 +1,76 @@
+
+@model IEnumerable<ContractManagementSystem.Models.Block>
+
+@{
+    ViewData["Title"] = "Blocks";
+}
+
+<h1>Reusable Blocks</h1>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-warning">
+        @TempData["ErrorMessage"]
+    </div>
+}
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">
+        Create New Block
+    </a>
+</p>
+
+@if (Model == null || !Model.Any())
+{
+    <p>No blocks found. Create your first reusable block.</p>
+}
+else
+{
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Content</th>
+                <th>Category</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var block in Model)
+            {
+                <tr>
+                    <td>@block.Title</td>
+                    <td>@block.Content</td>
+                    <td>@(block.Category?.Name ?? "No category")</td>
+                    <td>
+                        <a asp-action="Edit"
+                           asp-route-id="@block.Id"
+                           class="btn btn-sm btn-warning">
+                            Edit
+                        </a>
+
+                        <a asp-action="Copy"
+                           asp-route-id="@block.Id"
+                           class="btn btn-sm btn-info">
+                            Copy
+                        </a>
+
+                        <a asp-action="Delete"
+                           asp-route-id="@block.Id"
+                           class="btn btn-sm btn-danger">
+                            Delete
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

@@ -1,0 +1,48 @@
+@model IEnumerable<ContractManagementSystem.Models.User>
+
+<h2>Users</h2>
+
+<p>
+    <a asp-action="Create">Create New User</a>
+</p>
+
+<table border="1">
+
+    <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Actions</th>
+    </tr>
+
+    @foreach (var user in Model)
+    {
+        <tr>
+            <td>@user.Name</td>
+            <td>@user.Email</td>
+            <td>@user.Role?.RoleName</td>
+
+            <td>
+                <a asp-action="Edit"
+                   asp-route-id="@user.Id">
+                    Edit
+                </a>
+
+                |
+
+                @if (user.Role?.RoleName == "Admin")
+                {
+                    <a asp-action="Delete"
+                       asp-route-id="@user.Id">
+                        Delete
+                    </a>
+                }
+                else
+                {
+                    <span>No Delete Permission</span>
+                }
+            </td>
+        </tr>
+    }
+
+</table>

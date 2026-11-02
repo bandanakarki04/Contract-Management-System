@@ -1,0 +1,60 @@
+
+@model ContractManagementSystem.Models.Block
+
+@{
+    ViewData["Title"] = "Create Block";
+}
+
+<h1>Create New Block</h1>
+
+@if (ViewBag.Categories == null || !((IEnumerable<ContractManagementSystem.Models.Category>)ViewBag.Categories).Any())
+{
+    <div class="alert alert-warning">
+        No categories are available. Please create a category first.
+    </div>
+
+    <a asp-controller="Categories"
+       asp-action="Create"
+       class="btn btn-primary">
+        Create Category
+    </a>
+}
+else
+{
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger mb-3"></div>
+
+        <div class="form-group mb-3">
+            <label asp-for="Title" class="form-label">Block Title</label>
+            <input asp-for="Title" class="form-control" required />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+
+        <div class="form-group mb-3">
+            <label asp-for="Content" class="form-label">Block Content</label>
+            <textarea asp-for="Content"
+                      class="form-control"
+                      rows="5"
+                      required></textarea>
+            <span asp-validation-for="Content" class="text-danger"></span>
+        </div>
+
+        <div class="form-group mb-3">
+            <label asp-for="CategoryId" class="form-label">Category</label>
+            <select asp-for="CategoryId" class="form-select" required>
+                <option value="">-- Select Category --</option>
+                @foreach (var category in (IEnumerable<ContractManagementSystem.Models.Category>)ViewBag.Categories)
+                {
+                    <option value="@category.Id">@category.Name</option>
+                }
+            </select>
+            <span asp-validation-for="CategoryId" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Block</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+    </form>
+}

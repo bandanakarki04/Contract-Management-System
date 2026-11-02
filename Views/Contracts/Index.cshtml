@@ -1,0 +1,66 @@
+
+@model IEnumerable<ContractManagementSystem.Models.Contract>
+
+@{
+    ViewData["Title"] = "Contracts";
+}
+
+<h1>Contracts</h1>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-warning">
+        @TempData["ErrorMessage"]
+    </div>
+}
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">
+        Create New Contract
+    </a>
+</p>
+
+@if (Model == null || !Model.Any())
+{
+    <p>No contracts found. Create your first contract.</p>
+}
+else
+{
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Description</th>
+                <th>Start Date</th>
+                <th>End Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var contract in Model)
+            {
+                <tr>
+                    <td>@contract.Title</td>
+                    <td>@contract.Description</td>
+                    <td>@contract.StartDate.ToShortDateString()</td>
+                    <td>@contract.EndDate.ToShortDateString()</td>
+                    <td>
+                        <a asp-action="Details"
+                           asp-route-id="@contract.Id"
+                           class="btn btn-info btn-sm">
+                            Manage Blocks
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

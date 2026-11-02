@@ -1,0 +1,126 @@
+
+@model ContractManagementSystem.Models.Contract
+
+@{
+    ViewData["Title"] = "Manage Contract Blocks";
+}
+
+<h1>Manage Contract Blocks</h1>
+
+<h3>@Model.Title</h3>
+<p>@Model.Description</p>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-warning">
+        @TempData["ErrorMessage"]
+    </div>
+}
+
+<hr />
+
+<h4>Add a Reusable Block</h4>
+
+@if (ViewBag.Blocks != null &&
+     ((IEnumerable<ContractManagementSystem.Models.Block>)ViewBag.Blocks).Any())
+{
+    <form asp-action="AddBlock" method="post">
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" name="contractId" value="@Model.Id" />
+
+        <div class="mb-3">
+            <label for="blockId" class="form-label">Select Block</label>
+
+            <select id="blockId" name="blockId" class="form-select" required>
+                <option value="">-- Select a block --</option>
+
+                @foreach (var block in (IEnumerable<ContractManagementSystem.Models.Block>)ViewBag.Blocks)
+                {
+                    <option value="@block.Id">
+                        @block.Title
+                    </option>
+                }
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Add Block to Contract
+        </button>
+    </form>
+}
+else
+{
+    <p>No reusable blocks are available. Create a block first.</p>
+
+    <a asp-controller="Blocks"
+       asp-action="Create"
+       class="btn btn-primary">
+        Create Block
+    </a>
+}
+
+<hr />
+
+<h4>Blocks in This Contract</h4>
+
+@if (Model.ContractBlocks == null || !Model.ContractBlocks.Any())
+{
+    <p>No blocks have been added to this contract yet.</p>
+}
+else
+{
+    @foreach (var contractBlock in Model.ContractBlocks)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+
+                <h5>
+                    @(contractBlock.Block?.Title ?? "Unknown Block")
+                </h5>
+
+                @if (contractBlock.Block?.Category != null)
+                {
+                    <p>
+                        <strong>Category:</strong>
+                        @contractBlock.Block.Category.Name
+                    </p>
+                }
+
+                <form asp-action="EditBlock" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="id"
+                           value="@contractBlock.Id" />
+
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Contract-specific content
+                        </label>
+
+                        <textarea name="content"
+                                  class="form-control"
+                                  rows="5">@contractBlock.Content</textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-success">
+                        Save Content
+                    </button>
+                </form>
+
+            </div>
+        </div>
+    }
+}
+
+<a asp-action="Index" class="btn btn-secondary">
+    Back to Contracts
+</a>
