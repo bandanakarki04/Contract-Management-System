@@ -15,5 +15,7 @@ namespace ContractManagementSystem.Data
         public DbSet<Role> Roles { get; set; }
 
         public DbSet<Contract> Contracts { get; set; }
+        public DbSet<Comment> Comments { get; set; }
+        public DbSet<Approval> Approvals { get; set; }
     }
 }
