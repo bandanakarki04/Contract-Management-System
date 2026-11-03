@@ -2,8 +2,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ContractManagementSystem.Data;
 using ContractManagementSystem.Models;
-using System.Threading.Tasks;
-using System.Linq;
 
 namespace ContractManagementSystem.Controllers
 {
@@ -35,9 +33,9 @@ namespace ContractManagementSystem.Controllers
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] Comment comment)
         {
-            if (string.IsNullOrWhiteSpace(comment.Content))
+            if (string.IsNullOrEmpty(comment.Content))
             {
-                return BadRequest("Comment content cannot be empty.");
+                return BadRequest("Content is required");
             }
 
             _context.Comments.Add(comment);
@@ -46,3 +44,4 @@ namespace ContractManagementSystem.Controllers
             return Ok(comment);
         }
     }
+}
