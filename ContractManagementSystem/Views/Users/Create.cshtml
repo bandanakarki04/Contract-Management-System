@@ -1,0 +1,37 @@
+@model ContractManagementSystem.Models.User
+
+<h2>Create User</h2>
+
+<form asp-action="Create" method="post">
+
+    <div>
+        <label>Name</label>
+        <input asp-for="Name" />
+    </div>
+
+    <br />
+
+    <div>
+        <label>Email</label>
+        <input asp-for="Email" />
+    </div>
+
+    <br />
+
+    <div>
+        <label>Role</label>
+        <select asp-for="RoleId">
+            @foreach (var role in ViewBag.Roles)
+            {
+                <option value="@role.Id">
+                    @role.RoleName
+                </option>
+            }
+        </select>
+    </div>
+
+    <br />
+
+    <button type="submit">Save</button>
+
+</form>
