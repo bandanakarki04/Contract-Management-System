@@ -174,5 +174,32 @@ namespace ContractManagementSystem.Controllers
                 new { id = contractBlock.ContractId }
             );
         }
+
+        // Remove a block from a contract
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RemoveBlock(int id)
+        {
+            var contractBlock = await _context.ContractBlocks
+                .FirstOrDefaultAsync(cb => cb.Id == id);
+
+            if (contractBlock == null)
+            {
+                return NotFound();
+            }
+
+            int contractId = contractBlock.ContractId;
+
+            _context.ContractBlocks.Remove(contractBlock);
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] =
+                "Block removed from the contract successfully.";
+
+            return RedirectToAction(
+                nameof(Details),
+                new { id = contractId }
+            );
+        }
     }
 }

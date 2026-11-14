@@ -116,6 +116,21 @@ else
                     </button>
                 </form>
 
+                <form asp-action="RemoveBlock" method="post"
+                      class="mt-2"
+                      onsubmit="return confirm('Are you sure you want to remove this block from the contract?');">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="id"
+                           value="@contractBlock.Id" />
+
+                    <button type="submit" class="btn btn-danger">
+                        Remove Block
+                    </button>
+                </form>
+
             </div>
         </div>
     }
