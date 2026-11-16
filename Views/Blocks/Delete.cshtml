@@ -1,0 +1,28 @@
+
+@model ContractManagementSystem.Models.Block
+
+@{
+    ViewData["Title"] = "Delete Block";
+}
+
+<h1>Delete Block</h1>
+
+<h4>Are you sure you want to delete this block?</h4>
+
+<div class="mb-3">
+    <p><strong>Title:</strong> @Model.Title</p>
+    <p><strong>Content:</strong> @Model.Content</p>
+    <p><strong>Category:</strong> @(Model.Category?.Name ?? "No category")</p>
+</div>
+
+<form asp-action="DeleteConfirmed" asp-route-id="@Model.Id" method="post">
+    @Html.AntiForgeryToken()
+
+    <button type="submit" class="btn btn-danger">
+        Confirm Delete
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Cancel
+    </a>
+</form>
