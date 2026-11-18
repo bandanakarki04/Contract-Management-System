@@ -23,5 +23,6 @@ namespace ContractManagementSystem.Data
         public DbSet<Category> Categories { get; set; }
 
         public DbSet<ContractBlock> ContractBlocks { get; set; }
+        public DbSet<ContractStakeholder> ContractStakeholders { get; set; }
     }
 }

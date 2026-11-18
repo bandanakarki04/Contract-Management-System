@@ -2,10 +2,10 @@
 @model ContractManagementSystem.Models.Contract
 
 @{
-    ViewData["Title"] = "Manage Contract Blocks";
+    ViewData["Title"] = "Manage Contract";
 }
 
-<h1>Manage Contract Blocks</h1>
+<h1>Manage Contract</h1>
 
 <h3>@Model.Title</h3>
 <p>@Model.Description</p>
@@ -22,6 +22,33 @@
     <div class="alert alert-warning">
         @TempData["ErrorMessage"]
     </div>
+}
+
+<hr />
+
+<h4>Contract Stakeholders</h4>
+
+@if (Model.ContractStakeholders == null ||
+     !Model.ContractStakeholders.Any())
+{
+    <p>No stakeholders have been selected for this contract.</p>
+}
+else
+{
+    <ul class="list-group mb-3">
+        @foreach (var stakeholder in Model.ContractStakeholders)
+        {
+            <li class="list-group-item">
+                <strong>@(stakeholder.User?.Name ?? "Unknown User")</strong>
+                @if (stakeholder.User != null)
+                {
+                    <span class="text-muted">
+                        (@stakeholder.User.Email)
+                    </span>
+                }
+            </li>
+        }
+    </ul>
 }
 
 <hr />
@@ -116,7 +143,8 @@ else
                     </button>
                 </form>
 
-                <form asp-action="RemoveBlock" method="post"
+                <form asp-action="RemoveBlock"
+                      method="post"
                       class="mt-2"
                       onsubmit="return confirm('Are you sure you want to remove this block from the contract?');">
 

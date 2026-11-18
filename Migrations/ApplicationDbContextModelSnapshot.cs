@@ -119,6 +119,29 @@ namespace ContractManagementSystem.Migrations
                     b.ToTable("ContractBlocks");
                 });
 
+            modelBuilder.Entity("ContractManagementSystem.Models.ContractStakeholder", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ContractId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ContractId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("ContractStakeholders");
+                });
+
             modelBuilder.Entity("ContractManagementSystem.Models.Role", b =>
                 {
                     b.Property<int>("Id")
@@ -182,7 +205,7 @@ namespace ContractManagementSystem.Migrations
                         .IsRequired();
 
                     b.HasOne("ContractManagementSystem.Models.Contract", "Contract")
-                        .WithMany()
+                        .WithMany("ContractBlocks")
                         .HasForeignKey("ContractId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -190,6 +213,25 @@ namespace ContractManagementSystem.Migrations
                     b.Navigation("Block");
 
                     b.Navigation("Contract");
+                });
+
+            modelBuilder.Entity("ContractManagementSystem.Models.ContractStakeholder", b =>
+                {
+                    b.HasOne("ContractManagementSystem.Models.Contract", "Contract")
+                        .WithMany()
+                        .HasForeignKey("ContractId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ContractManagementSystem.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Contract");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("ContractManagementSystem.Models.User", b =>
@@ -206,6 +248,11 @@ namespace ContractManagementSystem.Migrations
             modelBuilder.Entity("ContractManagementSystem.Models.Category", b =>
                 {
                     b.Navigation("Blocks");
+                });
+
+            modelBuilder.Entity("ContractManagementSystem.Models.Contract", b =>
+                {
+                    b.Navigation("ContractBlocks");
                 });
 
             modelBuilder.Entity("ContractManagementSystem.Models.Role", b =>
