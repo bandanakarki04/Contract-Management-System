@@ -1,31 +1,604 @@
+
+/* =====================================
+   CONTRACTFLOW - MAIN STYLESHEET
+===================================== */
+
+/* General settings */
 html {
-  font-size: 14px;
+    font-size: 14px;
+    position: relative;
+    min-height: 100%;
 }
 
 @media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+    html {
+        font-size: 16px;
+    }
 }
 
 body {
-  margin-bottom: 60px;
+    margin: 0;
+    background-color: #f5f7fb;
+    color: #202b3c;
+    font-family: "Segoe UI", Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+/* Focus effects */
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+/* =====================================
+   NAVIGATION BAR
+===================================== */
+
+.cms-navbar {
+    background: #14243a;
+    padding: 16px 0;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+}
+
+.cms-navbar .container-fluid {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Brand */
+.cms-navbar .navbar-brand {
+    color: #ffffff;
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-right: 25px;
+    flex-shrink: 0;
+}
+
+.cms-navbar .navbar-brand:hover {
+    color: #ffffff;
+}
+
+.brand-light {
+    color: #72a7ff;
+}
+
+/* Logo */
+.cms-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: #3478f6;
+    color: white;
+    font-weight: 700;
+    font-size: 23px;
+}
+
+/* Navigation links */
+.cms-navbar .nav-link {
+    color: #cbd5e1;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 10px 14px !important;
+    border-radius: 8px;
+    transition: 0.2s ease;
+    white-space: nowrap;
+}
+
+.cms-navbar .nav-link:hover {
+    color: white;
+    background: #263b58;
+}
+
+/* Hamburger button */
+.cms-navbar .navbar-toggler {
+    border: 1px solid #718096;
+    padding: 8px 12px;
+}
+
+.cms-navbar .navbar-toggler:focus {
+    box-shadow: none;
+}
+
+/* Desktop navigation */
+@media (min-width: 992px) {
+
+    .cms-navbar {
+        flex-wrap: nowrap;
+    }
+
+    .cms-navbar .container-fluid {
+        flex-wrap: nowrap !important;
+    }
+
+    .cms-navbar .navbar-toggler {
+        display: none !important;
+    }
+
+    .cms-navbar .navbar-collapse {
+        display: flex !important;
+        flex-basis: auto !important;
+        flex-grow: 0 !important;
+        width: auto !important;
+    }
+
+    .cms-navbar .navbar-nav {
+        display: flex;
+        flex-direction: row !important;
+        flex-wrap: nowrap;
+        align-items: center;
+        margin-left: auto;
+        gap: 8px;
+    }
+}
+
+/* Mobile navigation */
+@media (max-width: 991.98px) {
+
+    .cms-navbar .container-fluid {
+        flex-wrap: wrap;
+    }
+
+    .cms-navbar .navbar-collapse {
+        flex-basis: 100%;
+        width: 100%;
+    }
+
+    .cms-navbar .navbar-nav {
+        flex-direction: column;
+        align-items: stretch;
+        padding-top: 15px;
+    }
+
+    .cms-navbar .nav-link {
+        padding: 12px 14px !important;
+    }
+}
+
+/* =====================================
+   MAIN CONTENT
+===================================== */
+
+.cms-main {
+    flex: 1;
+    min-height: calc(100vh - 145px);
+    padding: 40px 0;
+}
+
+.cms-content {
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding-left: 32px;
+    padding-right: 32px;
+}
+
+/* =====================================
+   HEADINGS
+===================================== */
+
+h1 {
+    font-size: 34px;
+    font-weight: 700;
+    color: #17263c;
+    margin-bottom: 24px;
+}
+
+h2,
+h3,
+h4,
+h5 {
+    color: #24354d;
+    font-weight: 600;
+}
+
+/* =====================================
+   CARDS
+===================================== */
+
+.card {
+    background: #ffffff;
+    border: 1px solid #e5eaf1;
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(20, 36, 58, 0.05);
+    margin-bottom: 20px;
+}
+
+.card-body {
+    padding: 24px;
+}
+
+/* =====================================
+   BUTTONS
+===================================== */
+
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+    padding: 9px 18px;
+    transition: 0.2s ease;
+}
+
+.btn-primary {
+    background-color: #3478f6;
+    border-color: #3478f6;
+}
+
+.btn-primary:hover {
+    background-color: #2464d7;
+    border-color: #2464d7;
+}
+
+.btn-success {
+    background-color: #198754;
+    border-color: #198754;
+}
+
+.btn-danger {
+    background-color: #dc3545;
+    border-color: #dc3545;
+}
+
+/* =====================================
+   FORMS
+===================================== */
+
+.form-control,
+.form-select {
+    border: 1px solid #d8e0eb;
+    border-radius: 8px;
+    padding: 11px 13px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #3478f6;
+    box-shadow: 0 0 0 3px rgba(52, 120, 246, 0.12);
+}
+
+.form-label {
+    font-weight: 600;
+    color: #34445b;
+}
+
+.form-check-input:checked {
+    background-color: #3478f6;
+    border-color: #3478f6;
+}
+
+/* =====================================
+   TABLES
+===================================== */
+
+.table {
+    background: white;
+    border-color: #e5eaf1;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.table thead th {
+    background: #eef3fa;
+    color: #34445b;
+    font-weight: 600;
+    padding: 15px;
+    vertical-align: middle;
+}
+
+.table tbody td {
+    padding: 15px;
+    vertical-align: middle;
+}
+
+.table tbody tr:hover {
+    background-color: #f7f9fc;
+}
+
+/* =====================================
+   ALERT MESSAGES
+===================================== */
+
+.alert {
+    border-radius: 10px;
+    border: none;
+    padding: 16px 20px;
+}
+
+/* =====================================
+   FOOTER
+===================================== */
+
+.cms-footer {
+    background: white;
+    border-top: 1px solid #e5eaf1;
+    padding: 22px 0;
+    color: #7b8798;
+    font-size: 14px;
+    margin-top: auto;
+}
+
+/* =====================================
+   MOBILE RESPONSIVENESS
+===================================== */
+
+@media (max-width: 768px) {
+
+    .cms-content {
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+
+    .cms-main {
+        padding: 25px 0;
+    }
+
+    h1 {
+        font-size: 28px;
+    }
+
+    .cms-navbar .navbar-brand {
+        font-size: 19px;
+    }
+
+    .cms-logo {
+        width: 36px;
+        height: 36px;
+        font-size: 20px;
+    }
+
+    .table {
+        font-size: 14px;
+    }
+}
+
+/* =====================================
+   CONTRACTS DASHBOARD
+===================================== */
+
+.contracts-page {
+    width: 100%;
+}
+
+.contract-stat-card {
+    background: #ffffff;
+    border: 1px solid #e5eaf1;
+    border-radius: 12px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.contract-stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 20px rgba(20, 36, 58, 0.08);
+}
+
+.contract-stat-card h2 {
+    font-size: 32px;
+    font-weight: 700;
+    color: #17263c;
+}
+
+.contracts-table-card {
+    border-radius: 12px;
+    border: 1px solid #e5eaf1;
+    box-shadow: 0 4px 14px rgba(20, 36, 58, 0.04);
+}
+
+.contract-search {
+    width: 280px;
+    max-width: 100%;
+}
+
+.contract-table {
+    margin-bottom: 0;
+}
+
+.contract-table thead th {
+    background: #eef3fa;
+    color: #34445b;
+    border-bottom: 1px solid #e5eaf1;
+    white-space: nowrap;
+}
+
+.contract-table tbody td {
+    padding-top: 18px;
+    padding-bottom: 18px;
+}
+
+.contract-description {
+    max-width: 250px;
+}
+
+.contract-status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-active {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-expired {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.status-upcoming {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+@media (max-width: 768px) {
+    .contract-search {
+        width: 100%;
+    }
+
+    .contract-stat-card h2 {
+        font-size: 26px;
+    }
+}
+
+/* ===== Contract Details Page ===== */
+
+.contract-detail-card {
+    background: #ffffff;
+    border: 1px solid #e0e7f0;
+    border-radius: 15px;
+    box-shadow: 0 5px 18px rgba(20, 36, 58, 0.04);
+}
+
+.contract-label {
+    color: #3478f6;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.contract-detail-badge,
+.section-count {
+    display: inline-block;
+    background: #edf3ff;
+    color: #3478f6;
+    padding: 8px 13px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.contract-info-box {
+    background: #f5f7fb;
+    border: 1px solid #e7edf5;
+    border-radius: 10px;
+    padding: 17px;
+    height: 100%;
+}
+
+.contract-info-box small {
+    display: block;
+    color: #778398;
+    margin-bottom: 7px;
+}
+
+.contract-info-box strong {
+    color: #17263c;
+    font-size: 17px;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.section-heading h3 {
+    font-size: 21px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.stakeholder-card {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 15px;
+    background: #f8faff;
+    border: 1px solid #e5eaf2;
+    border-radius: 11px;
+    height: 100%;
+}
+
+.stakeholder-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #3478f6;
+    color: white;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.empty-section {
+    background: #f8faff;
+    border: 1px dashed #cbd6e5;
+    border-radius: 11px;
+    padding: 28px;
+    text-align: center;
+}
+
+.empty-section h5 {
+    font-weight: 700;
+}
+
+.contract-section-card {
+    background: #ffffff;
+    border: 1px solid #e0e7f0;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.contract-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 17px 20px;
+    background: #f3f6fc;
+    border-bottom: 1px solid #e0e7f0;
+}
+
+.section-number {
+    color: #3478f6;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.section-edit-label {
+    background: #e8f7ef;
+    color: #198754;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.contract-section-card .form-control {
+    background: #ffffff;
+    min-height: 120px;
+}
+
+.contract-section-card .btn {
+    margin-right: 5px;
+}
+
+@media (max-width: 768px) {
+    .section-heading {
+        align-items: flex-start;
+    }
+
+    .contract-section-header {
+        align-items: flex-start;
+    }
+
+    .contract-detail-card .card-body {
+        padding: 18px;
+    }
 }

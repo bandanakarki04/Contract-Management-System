@@ -3,64 +3,245 @@
 
 @{
     ViewData["Title"] = "Contracts";
+
+    var contracts = Model?.ToList() ?? new List<ContractManagementSystem.Models.Contract>();
+
+    var today = DateTime.Today;
+
+    var activeCount = contracts.Count(c =>
+        c.StartDate.Date <= today && c.EndDate.Date >= today);
+
+    var expiredCount = contracts.Count(c =>
+        c.EndDate.Date < today);
+
+    var upcomingCount = contracts.Count(c =>
+        c.StartDate.Date > today);
 }
 
-<h1>Contracts</h1>
+<div class="contracts-page">
 
-@if (TempData["SuccessMessage"] != null)
-{
-    <div class="alert alert-success">
-        @TempData["SuccessMessage"]
+    <!-- Page heading -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h1 class="mb-2">Contracts</h1>
+            <p class="text-muted mb-0">
+                Create, organize and manage your contracts in one place.
+            </p>
+        </div>
+
+        <a asp-action="Create" class="btn btn-primary btn-lg">
+            + Create New Contract
+        </a>
     </div>
-}
 
-@if (TempData["ErrorMessage"] != null)
-{
-    <div class="alert alert-warning">
-        @TempData["ErrorMessage"]
+    <!-- Notifications -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-warning">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <!-- Summary cards -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card contract-stat-card">
+                <div class="card-body">
+                    <p class="text-muted mb-2">Total Contracts</p>
+                    <h2 class="mb-0">@contracts.Count</h2>
+                    <small class="text-muted">All registered contracts</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card contract-stat-card">
+                <div class="card-body">
+                    <p class="text-muted mb-2">Active Contracts</p>
+                    <h2 class="mb-0 text-success">@activeCount</h2>
+                    <small class="text-muted">Currently active</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card contract-stat-card">
+                <div class="card-body">
+                    <p class="text-muted mb-2">Upcoming Contracts</p>
+                    <h2 class="mb-0 text-primary">@upcomingCount</h2>
+                    <small class="text-muted">Starting in the future</small>
+                </div>
+            </div>
+        </div>
+
     </div>
-}
 
-<p>
-    <a asp-action="Create" class="btn btn-primary">
-        Create New Contract
-    </a>
-</p>
+    <!-- Contracts table -->
+    <div class="card contracts-table-card">
 
-@if (Model == null || !Model.Any())
-{
-    <p>No contracts found. Create your first contract.</p>
-}
-else
-{
-    <table class="table table-bordered table-striped">
-        <thead>
-            <tr>
-                <th>Title</th>
-                <th>Description</th>
-                <th>Start Date</th>
-                <th>End Date</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
+        <div class="card-body">
 
-        <tbody>
-            @foreach (var contract in Model)
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                <div>
+                    <h4 class="mb-1">All Contracts</h4>
+                    <p class="text-muted mb-0">
+                        View and manage your registered contracts.
+                    </p>
+                </div>
+
+                <div class="contract-search">
+                    <input type="text"
+                           id="contractSearch"
+                           class="form-control"
+                           placeholder="Search contracts..." />
+                </div>
+            </div>
+
+            @if (!contracts.Any())
             {
-                <tr>
-                    <td>@contract.Title</td>
-                    <td>@contract.Description</td>
-                    <td>@contract.StartDate.ToShortDateString()</td>
-                    <td>@contract.EndDate.ToShortDateString()</td>
-                    <td>
-                        <a asp-action="Details"
-                           asp-route-id="@contract.Id"
-                           class="btn btn-info btn-sm">
-                            Manage Blocks
-                        </a>
-                    </td>
-                </tr>
+                <div class="text-center py-5">
+                    <h4>No contracts yet</h4>
+                    <p class="text-muted">
+                        Create your first contract to get started.
+                    </p>
+
+                    <a asp-action="Create" class="btn btn-primary">
+                        Create Your First Contract
+                    </a>
+                </div>
             }
-        </tbody>
-    </table>
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table contract-table align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>Contract</th>
+                                <th>Description</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="contractsTable">
+
+                            @foreach (var contract in contracts)
+                            {
+                                var status = "Upcoming";
+                                var statusClass = "status-upcoming";
+
+                                if (contract.EndDate.Date < today)
+                                {
+                                    status = "Expired";
+                                    statusClass = "status-expired";
+                                }
+                                else if (contract.StartDate.Date <= today)
+                                {
+                                    status = "Active";
+                                    statusClass = "status-active";
+                                }
+
+                                <tr class="contract-row">
+
+                                    <td>
+                                        <strong>@contract.Title</strong>
+                                        <div class="text-muted small">
+                                            Contract #@contract.Id
+                                        </div>
+                                    </td>
+
+                                    <td class="contract-description">
+                                        @contract.Description
+                                    </td>
+
+                                    <td>
+                                        @contract.StartDate.ToString("dd.MM.yyyy")
+                                    </td>
+
+                                    <td>
+                                        @contract.EndDate.ToString("dd.MM.yyyy")
+                                    </td>
+
+                                    <td>
+                                        <span class="contract-status @statusClass">
+                                            @status
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <a asp-action="Details"
+                                           asp-route-id="@contract.Id"
+                                           class="btn btn-sm btn-info">
+                                            Manage Blocks
+                                        </a>
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="noSearchResults"
+                     class="text-center text-muted py-4"
+                     style="display:none;">
+                    No matching contracts found.
+                </div>
+
+                <div class="text-muted small mt-3">
+                    Showing @contracts.Count contract(s).
+                </div>
+            }
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script>
+        const searchInput = document.getElementById("contractSearch");
+
+        if (searchInput) {
+            searchInput.addEventListener("input", function () {
+
+                const searchText = this.value.toLowerCase();
+                const rows = document.querySelectorAll(".contract-row");
+
+                let visibleCount = 0;
+
+                rows.forEach(function (row) {
+
+                    const rowText = row.textContent.toLowerCase();
+
+                    if (rowText.includes(searchText)) {
+                        row.style.display = "";
+                        visibleCount++;
+                    } else {
+                        row.style.display = "none";
+                    }
+
+                });
+
+                const noResults = document.getElementById("noSearchResults");
+
+                if (noResults) {
+                    noResults.style.display =
+                        visibleCount === 0 ? "block" : "none";
+                }
+            });
+        }
+    </script>
 }
