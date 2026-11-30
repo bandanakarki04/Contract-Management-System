@@ -115,7 +115,7 @@ namespace ContractManagementSystem.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // Show one contract and its blocks
+        // Show one contract, its blocks and its stakeholders
         public async Task<IActionResult> Details(int id)
         {
             var contract = await _context.Contracts
@@ -136,7 +136,100 @@ namespace ContractManagementSystem.Controllers
                 .OrderBy(b => b.Title)
                 .ToListAsync();
 
+            // Load users for adding new stakeholders
+            await LoadInternalUsers();
+
             return View(contract);
+        }
+
+        // Add an internal user as a stakeholder
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddStakeholder(
+            int contractId,
+            int userId)
+        {
+            var contract = await _context.Contracts
+                .FirstOrDefaultAsync(c => c.Id == contractId);
+
+            if (contract == null)
+            {
+                return NotFound();
+            }
+
+            var user = await _context.Users
+                .Include(u => u.Role)
+                .FirstOrDefaultAsync(u =>
+                    u.Id == userId &&
+                    u.Role != null &&
+                    u.Role.RoleName == "Internal User");
+
+            if (user == null)
+            {
+                TempData["ErrorMessage"] =
+                    "The selected internal user could not be found.";
+            }
+            else
+            {
+                bool alreadyAdded = await _context.ContractStakeholders
+                    .AnyAsync(cs =>
+                        cs.ContractId == contractId &&
+                        cs.UserId == userId);
+
+                if (alreadyAdded)
+                {
+                    TempData["ErrorMessage"] =
+                        "This user is already a stakeholder.";
+                }
+                else
+                {
+                    var stakeholder = new ContractStakeholder
+                    {
+                        ContractId = contractId,
+                        UserId = userId
+                    };
+
+                    _context.ContractStakeholders.Add(stakeholder);
+                    await _context.SaveChangesAsync();
+
+                    TempData["SuccessMessage"] =
+                        "Stakeholder added successfully.";
+                }
+            }
+
+            return RedirectToAction(
+                nameof(Details),
+                new { id = contractId }
+            );
+        }
+
+        // Remove a stakeholder from a contract
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RemoveStakeholder(
+            int id,
+            int contractId)
+        {
+            var stakeholder = await _context.ContractStakeholders
+                .FirstOrDefaultAsync(cs =>
+                    cs.Id == id &&
+                    cs.ContractId == contractId);
+
+            if (stakeholder == null)
+            {
+                return NotFound();
+            }
+
+            _context.ContractStakeholders.Remove(stakeholder);
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] =
+                "Stakeholder removed successfully.";
+
+            return RedirectToAction(
+                nameof(Details),
+                new { id = contractId }
+            );
         }
 
         // Add a reusable block to a contract
@@ -185,7 +278,7 @@ namespace ContractManagementSystem.Controllers
                 );
             }
 
-            // Copy the reusable block content into the contract
+            // Copy reusable block content into the contract
             var contractBlock = new ContractBlock
             {
                 ContractId = contractId,

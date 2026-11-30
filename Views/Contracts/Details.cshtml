@@ -3,167 +3,364 @@
 
 @{
     ViewData["Title"] = "Manage Contract";
+
+    var internalUsers =
+        ViewBag.InternalUsers as IEnumerable<ContractManagementSystem.Models.User>
+        ?? Enumerable.Empty<ContractManagementSystem.Models.User>();
 }
 
-<h1>Manage Contract</h1>
+<div class="contracts-page">
 
-<h3>@Model.Title</h3>
-<p>@Model.Description</p>
-
-@if (TempData["SuccessMessage"] != null)
-{
-    <div class="alert alert-success">
-        @TempData["SuccessMessage"]
-    </div>
-}
-
-@if (TempData["ErrorMessage"] != null)
-{
-    <div class="alert alert-warning">
-        @TempData["ErrorMessage"]
-    </div>
-}
-
-<hr />
-
-<h4>Contract Stakeholders</h4>
-
-@if (Model.ContractStakeholders == null ||
-     !Model.ContractStakeholders.Any())
-{
-    <p>No stakeholders have been selected for this contract.</p>
-}
-else
-{
-    <ul class="list-group mb-3">
-        @foreach (var stakeholder in Model.ContractStakeholders)
-        {
-            <li class="list-group-item">
-                <strong>@(stakeholder.User?.Name ?? "Unknown User")</strong>
-                @if (stakeholder.User != null)
-                {
-                    <span class="text-muted">
-                        (@stakeholder.User.Email)
-                    </span>
-                }
-            </li>
-        }
-    </ul>
-}
-
-<hr />
-
-<h4>Add a Reusable Block</h4>
-
-@if (ViewBag.Blocks != null &&
-     ((IEnumerable<ContractManagementSystem.Models.Block>)ViewBag.Blocks).Any())
-{
-    <form asp-action="AddBlock" method="post">
-        @Html.AntiForgeryToken()
-
-        <input type="hidden" name="contractId" value="@Model.Id" />
-
-        <div class="mb-3">
-            <label for="blockId" class="form-label">Select Block</label>
-
-            <select id="blockId" name="blockId" class="form-select" required>
-                <option value="">-- Select a block --</option>
-
-                @foreach (var block in (IEnumerable<ContractManagementSystem.Models.Block>)ViewBag.Blocks)
-                {
-                    <option value="@block.Id">
-                        @block.Title
-                    </option>
-                }
-            </select>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h1>Manage Contract</h1>
+            <p class="text-muted">
+                View your contract, manage stakeholders and organize its sections.
+            </p>
         </div>
 
-        <button type="submit" class="btn btn-primary">
-            Add Block to Contract
-        </button>
-    </form>
-}
-else
-{
-    <p>No reusable blocks are available. Create a block first.</p>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            Back to Contracts
+        </a>
+    </div>
 
-    <a asp-controller="Blocks"
-       asp-action="Create"
-       class="btn btn-primary">
-        Create Block
-    </a>
-}
-
-<hr />
-
-<h4>Blocks in This Contract</h4>
-
-@if (Model.ContractBlocks == null || !Model.ContractBlocks.Any())
-{
-    <p>No blocks have been added to this contract yet.</p>
-}
-else
-{
-    @foreach (var contractBlock in Model.ContractBlocks)
+    @if (TempData["SuccessMessage"] != null)
     {
-        <div class="card mb-3">
-            <div class="card-body">
-
-                <h5>
-                    @(contractBlock.Block?.Title ?? "Unknown Block")
-                </h5>
-
-                @if (contractBlock.Block?.Category != null)
-                {
-                    <p>
-                        <strong>Category:</strong>
-                        @contractBlock.Block.Category.Name
-                    </p>
-                }
-
-                <form asp-action="EditBlock" method="post">
-                    @Html.AntiForgeryToken()
-
-                    <input type="hidden"
-                           name="id"
-                           value="@contractBlock.Id" />
-
-                    <div class="mb-3">
-                        <label class="form-label">
-                            Contract-specific content
-                        </label>
-
-                        <textarea name="content"
-                                  class="form-control"
-                                  rows="5">@contractBlock.Content</textarea>
-                    </div>
-
-                    <button type="submit" class="btn btn-success">
-                        Save Content
-                    </button>
-                </form>
-
-                <form asp-action="RemoveBlock"
-                      method="post"
-                      class="mt-2"
-                      onsubmit="return confirm('Are you sure you want to remove this block from the contract?');">
-
-                    @Html.AntiForgeryToken()
-
-                    <input type="hidden"
-                           name="id"
-                           value="@contractBlock.Id" />
-
-                    <button type="submit" class="btn btn-danger">
-                        Remove Block
-                    </button>
-                </form>
-
-            </div>
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
         </div>
     }
-}
 
-<a asp-action="Index" class="btn btn-secondary">
-    Back to Contracts
-</a>
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-warning">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <!-- Contract overview -->
+    <div class="card mb-4">
+        <div class="card-body p-4">
+            <span class="text-primary fw-bold">
+                CONTRACT #@Model.Id
+            </span>
+
+            <h2 class="mt-2">@Model.Title</h2>
+
+            <p class="text-muted">@Model.Description</p>
+
+            <hr />
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="p-3 bg-light rounded">
+                        <p class="text-muted mb-1">Start Date</p>
+                        <strong>@Model.StartDate.ToString("dd.MM.yyyy")</strong>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="p-3 bg-light rounded">
+                        <p class="text-muted mb-1">End Date</p>
+                        <strong>@Model.EndDate.ToString("dd.MM.yyyy")</strong>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="p-3 bg-light rounded">
+                        <p class="text-muted mb-1">Contract Sections</p>
+                        <strong>@Model.ContractBlocks.Count</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contract stakeholders -->
+    <div class="card mb-4">
+        <div class="card-body p-4">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h3>Contract Stakeholders</h3>
+                    <p class="text-muted mb-0">
+                        Internal users involved in this contract.
+                    </p>
+                </div>
+
+                <span class="badge rounded-pill bg-primary">
+                    @Model.ContractStakeholders.Count selected
+                </span>
+            </div>
+
+            @if (Model.ContractStakeholders.Any())
+            {
+                <div class="row g-3 mb-4">
+                    @foreach (var stakeholder in Model.ContractStakeholders)
+                    {
+                        <div class="col-md-6">
+                            <div class="border rounded p-3 d-flex justify-content-between align-items-center gap-2">
+
+                                <div>
+                                    <strong>
+                                        @(stakeholder.User?.Name ?? "Unknown User")
+                                    </strong>
+
+                                    <div class="text-muted small">
+                                        @stakeholder.User?.Email
+                                    </div>
+                                </div>
+
+                                <form asp-action="RemoveStakeholder"
+                                      method="post"
+                                      onsubmit="return confirm('Remove this stakeholder from the contract?');">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <input type="hidden"
+                                           name="id"
+                                           value="@stakeholder.Id" />
+
+                                    <input type="hidden"
+                                           name="contractId"
+                                           value="@Model.Id" />
+
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-danger">
+                                        Remove
+                                    </button>
+                                </form>
+
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-light text-center border mb-4">
+                    <h5>No stakeholders selected</h5>
+                    <p class="text-muted mb-0">
+                        No internal users have been assigned to this contract.
+                    </p>
+                </div>
+            }
+
+            <hr />
+
+            <h5>Add a Stakeholder</h5>
+
+            @if (internalUsers.Any())
+            {
+                <form asp-action="AddStakeholder" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="contractId"
+                           value="@Model.Id" />
+
+                    <div class="row g-2">
+                        <div class="col-md-8">
+                            <select name="userId"
+                                    class="form-select"
+                                    required>
+                                <option value="">-- Select an internal user --</option>
+
+                                @foreach (var user in internalUsers)
+                                {
+                                    <option value="@user.Id">
+                                        @user.Name (@user.Email)
+                                    </option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <button type="submit"
+                                    class="btn btn-primary w-100">
+                                + Add Stakeholder
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            }
+            else
+            {
+                <p class="text-muted">
+                    No internal users are available.
+                </p>
+            }
+
+        </div>
+    </div>
+
+    <!-- Add reusable block -->
+    <div class="card mb-4">
+        <div class="card-body p-4">
+
+            <h3>Add a Reusable Block</h3>
+
+            <p class="text-muted">
+                Select an existing block to add a section to this contract.
+            </p>
+
+            @if (ViewBag.Blocks != null &&
+                 ((IEnumerable<ContractManagementSystem.Models.Block>)ViewBag.Blocks).Any())
+            {
+                <form asp-action="AddBlock" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="contractId"
+                           value="@Model.Id" />
+
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-8">
+                            <label for="blockId" class="form-label">
+                                Select a reusable block
+                            </label>
+
+                            <select id="blockId"
+                                    name="blockId"
+                                    class="form-select"
+                                    required>
+                                <option value="">-- Select a block --</option>
+
+                                @foreach (var block in (IEnumerable<ContractManagementSystem.Models.Block>)ViewBag.Blocks)
+                                {
+                                    <option value="@block.Id">
+                                        @block.Title
+                                    </option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <button type="submit"
+                                    class="btn btn-primary w-100">
+                                + Add Block to Contract
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            }
+            else
+            {
+                <p class="text-muted">
+                    No reusable blocks are available. Create a block first.
+                </p>
+
+                <a asp-controller="Blocks"
+                   asp-action="Create"
+                   class="btn btn-primary">
+                    Create Block
+                </a>
+            }
+
+        </div>
+    </div>
+
+    <!-- Contract sections -->
+    <div class="card mb-4">
+        <div class="card-body p-4">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h3>Contract Sections</h3>
+                    <p class="text-muted mb-0">
+                        Edit or remove individual sections without changing
+                        the original reusable blocks.
+                    </p>
+                </div>
+
+                <span class="badge rounded-pill bg-primary">
+                    @Model.ContractBlocks.Count sections
+                </span>
+            </div>
+
+            @if (!Model.ContractBlocks.Any())
+            {
+                <div class="alert alert-light text-center border">
+                    <h5>Your contract is empty</h5>
+                    <p class="text-muted mb-0">
+                        Add a reusable block above to start building your contract.
+                    </p>
+                </div>
+            }
+            else
+            {
+                var sectionNumber = 1;
+
+                @foreach (var contractBlock in Model.ContractBlocks)
+                {
+                    <div class="card mb-3">
+                        <div class="card-body">
+
+                            <h5>
+                                Section @sectionNumber:
+                                @(contractBlock.Block?.Title ?? "Unknown Block")
+                            </h5>
+
+                            @if (contractBlock.Block?.Category != null)
+                            {
+                                <p class="text-muted">
+                                    <strong>Category:</strong>
+                                    @contractBlock.Block.Category.Name
+                                </p>
+                            }
+
+                            <form asp-action="EditBlock" method="post">
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden"
+                                       name="id"
+                                       value="@contractBlock.Id" />
+
+                                <div class="mb-3">
+                                    <label class="form-label">
+                                        Contract-specific content
+                                    </label>
+
+                                    <textarea name="content"
+                                              class="form-control"
+                                              rows="5">@contractBlock.Content</textarea>
+                                </div>
+
+                                <button type="submit"
+                                        class="btn btn-success">
+                                    Save Content
+                                </button>
+                            </form>
+
+                            <form asp-action="RemoveBlock"
+                                  method="post"
+                                  class="mt-2"
+                                  onsubmit="return confirm('Are you sure you want to remove this block?');">
+
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden"
+                                       name="id"
+                                       value="@contractBlock.Id" />
+
+                                <button type="submit"
+                                        class="btn btn-danger">
+                                    Remove Block
+                                </button>
+                            </form>
+
+                        </div>
+                    </div>
+
+                    sectionNumber++;
+                }
+            }
+
+        </div>
+    </div>
+
+    <a asp-action="Index" class="btn btn-outline-secondary mb-4">
+        Back to Contracts
+    </a>
+
+</div>
