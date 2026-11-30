@@ -15,5 +15,8 @@ namespace ContractManagementSystem.Models
 
         public ICollection<ContractBlock> ContractBlocks { get; set; }
             = new List<ContractBlock>();
+
+        public ICollection<ContractStakeholder> ContractStakeholders { get; set; }
+            = new List<ContractStakeholder>();
     }
 }

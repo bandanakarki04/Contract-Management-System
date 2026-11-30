@@ -25,17 +25,32 @@ namespace ContractManagementSystem.Controllers
             return View(contracts);
         }
 
+        // Load internal users for stakeholder selection
+        private async Task LoadInternalUsers()
+        {
+            ViewBag.InternalUsers = await _context.Users
+                .Include(u => u.Role)
+                .Where(u => u.Role != null &&
+                            u.Role.RoleName == "Internal User")
+                .OrderBy(u => u.Name)
+                .ToListAsync();
+        }
+
         // Show the create contract page
         [HttpGet]
-        public IActionResult Create()
+        public async Task<IActionResult> Create()
         {
+            await LoadInternalUsers();
+
             return View();
         }
 
-        // Save a new contract
+        // Save a new contract and its stakeholders
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Contract contract)
+        public async Task<IActionResult> Create(
+            Contract contract,
+            List<int> stakeholderIds)
         {
             if (contract.EndDate < contract.StartDate)
             {
@@ -45,13 +60,54 @@ namespace ContractManagementSystem.Controllers
                 );
             }
 
+            // Check that selected users are internal users
+            var internalUserIds = await _context.Users
+                .Include(u => u.Role)
+                .Where(u => u.Role != null &&
+                            u.Role.RoleName == "Internal User")
+                .Select(u => u.Id)
+                .ToListAsync();
+
+            if (stakeholderIds != null)
+            {
+                foreach (var userId in stakeholderIds)
+                {
+                    if (!internalUserIds.Contains(userId))
+                    {
+                        ModelState.AddModelError(
+                            "",
+                            "One or more selected stakeholders are invalid."
+                        );
+                        break;
+                    }
+                }
+            }
+
             if (!ModelState.IsValid)
             {
+                await LoadInternalUsers();
                 return View(contract);
             }
 
             _context.Contracts.Add(contract);
             await _context.SaveChangesAsync();
+
+            // Save selected stakeholders
+            if (stakeholderIds != null)
+            {
+                foreach (var userId in stakeholderIds.Distinct())
+                {
+                    var stakeholder = new ContractStakeholder
+                    {
+                        ContractId = contract.Id,
+                        UserId = userId
+                    };
+
+                    _context.ContractStakeholders.Add(stakeholder);
+                }
+
+                await _context.SaveChangesAsync();
+            }
 
             TempData["SuccessMessage"] =
                 "Contract created successfully.";
@@ -66,6 +122,8 @@ namespace ContractManagementSystem.Controllers
                 .Include(c => c.ContractBlocks)
                     .ThenInclude(cb => cb.Block)
                         .ThenInclude(b => b!.Category)
+                .Include(c => c.ContractStakeholders)
+                    .ThenInclude(cs => cs.User)
                 .FirstOrDefaultAsync(c => c.Id == id);
 
             if (contract == null)
@@ -172,6 +230,33 @@ namespace ContractManagementSystem.Controllers
             return RedirectToAction(
                 nameof(Details),
                 new { id = contractBlock.ContractId }
+            );
+        }
+
+        // Remove a block from a contract
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RemoveBlock(int id)
+        {
+            var contractBlock = await _context.ContractBlocks
+                .FirstOrDefaultAsync(cb => cb.Id == id);
+
+            if (contractBlock == null)
+            {
+                return NotFound();
+            }
+
+            int contractId = contractBlock.ContractId;
+
+            _context.ContractBlocks.Remove(contractBlock);
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] =
+                "Block removed from the contract successfully.";
+
+            return RedirectToAction(
+                nameof(Details),
+                new { id = contractId }
             );
         }
     }
